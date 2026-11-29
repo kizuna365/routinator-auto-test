@@ -5,6 +5,8 @@
 #   Reset Query に対して、検証済みのデータを全件、RTR の版 (v0・v1・v2) ごとに正しい形で送るかを検証する。
 #   rsync のキャッシュ (実データ) に、ローカル例外ファイル (--exceptions) で値の分かっている目印を足し、
 #   目印がその値で届くか、件数が /json-delta と一致するか、版ごとに送ってよいものだけを送るかを見る。
+#   あわせて、目印のほかに実データ (VRP、v2 では ASPA) が 1 件以上届くかを見る
+#   (サーバで実データが載らず目印だけが届く壊れ方を、件数の一致では見分けられないため)。
 #
 #   サーバは必ず本スクリプトが起動する (常駐のデーモンではデータを制御できないため)。
 #   REPOSITORY_DIR に rsync のキャッシュ (21_1 の成果物) を渡す。
@@ -206,6 +208,21 @@ def cmd_full(port, ver, delta_path, slurm_aspa, retry, expire):
             ng(f"v2: 目印の ASPA（AS{c} → {prov}）が届いていません",
                brief([p for p in body if p["type"] == 11 and p["customer"] == c]))
         marks.append("ASPA")
+
+    # 実データが届いているか。件数の一致と目印だけでは、サーバで実データが載らない壊れ方 (目印だけが届く) でも通るため、
+    # 目印のほかに実データが 1 件以上あることを見る。目印の数: VRP は 2 件 (IPv4・IPv6)、ASPA は例外ファイルで足せる版だけ 1 件。
+    # router key は見ない。実データが数件しかなく、0 件の日もありうるため
+    real_vrp = got["routeOrigin"] - 2
+    if real_vrp < 1:
+        ng(f"v{ver}: 実データの VRP が届いていません（VRP {got['routeOrigin']} 件のうち、目印の 2 件を除くと {real_vrp} 件）")
+    if ver >= 2:
+        mark_aspa = 0
+        if slurm_aspa == "yes":
+            mark_aspa = 1
+        real_aspa = got["aspa"] - mark_aspa
+        if real_aspa < 1:
+            ng(f"v2: 実データの ASPA が届いていません（ASPA {got['aspa']} 件のうち、目印の {mark_aspa} 件を除くと {real_aspa} 件）")
+
     counts = f"VRP {got['routeOrigin']} 件"
     if ver >= 1:
         counts += f"・router key {got['routerKey']} 件"
@@ -276,7 +293,7 @@ else
     SLURM_HEAD='"slurmVersion": 1'
     ASPA_FILTERS=''
     ASPA_ASSERTIONS=''
-    info "この版は例外ファイルで ASPA を足せないため、ASPA は件数の一致だけを見ます"
+    info "この版は例外ファイルで ASPA を足せないため、ASPA は件数の一致と、実データの ASPA が届くことだけを見ます"
 fi
 cat > "${EXCEPTIONS}" <<EOF
 {

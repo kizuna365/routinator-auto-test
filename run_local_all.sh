@@ -342,7 +342,7 @@ echo "[STEP 5] Done ($(format_duration $((STEP5_END - STEP5_START))))"
 
 # ═══════════════════════════════════════════════════════════
 # STEP 6: 31_* VRP出力形式
-#   31_1〜31_3: キャッシュ依存テスト
+#   31_1〜31_4: キャッシュ依存テスト
 # ═══════════════════════════════════════════════════════════
 echo ""
 STEP6_START=$(date +%s)
@@ -351,6 +351,7 @@ echo "[STEP 6] 31_* VRP出力形式"
 run_with_cache 31_1_output_csv.sh
 run_with_cache 31_2_output_json.sh
 run_with_cache 31_3_output_openbgpd.sh
+run_with_cache 31_4_output_aspa.sh
 STEP6_END=$(date +%s)
 echo "[STEP 6] Done ($(format_duration $((STEP6_END - STEP6_START))))"
 
@@ -384,6 +385,7 @@ STEP9_START=$(date +%s)
 echo "[STEP 9] 42_* RTRプロトコル動作"
 run_server_test 42_1_rtr_reset_query.sh
 run_standalone 42_2_rtr_serial_query.sh
+run_server_test 42_3_rtr_aspa.sh
 STEP9_END=$(date +%s)
 echo "[STEP 9] Done ($(format_duration $((STEP9_END - STEP9_START))))"
 

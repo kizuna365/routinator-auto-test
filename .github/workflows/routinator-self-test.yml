@@ -613,6 +613,39 @@ jobs:
             routinator-test \
             bash "/opt/routinator-tests/31_3_output_openbgpd.sh"
 
+  # ── 31_4 ──
+  test-31-4:
+    needs: pack-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download Docker image
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-image
+          path: /tmp
+
+      - name: Load Docker image
+        run: docker load < /tmp/routinator-test.tar.gz
+
+      - name: Download RPKI cache
+        uses: actions/download-artifact@v4
+        with:
+          name: rpki-cache
+          path: /tmp
+
+      - name: Extract RPKI cache
+        run: |
+          mkdir -p /tmp/rpki-cache
+          tar -xf /tmp/rpki-cache.tar -C /tmp/rpki-cache
+
+      - name: Run 31_4_output_aspa.sh
+        run: |
+          docker run --rm \
+            -v /tmp/rpki-cache/routinator-rsync-cache:/opt/routinator-tests/routinator-rsync-cache \
+            routinator-test \
+            bash "/opt/routinator-tests/31_4_output_aspa.sh"
+
   # ── 32_1 ──
   test-32-1:
     needs: pack-cache
@@ -770,6 +803,43 @@ jobs:
       - name: Run 42_2_rtr_serial_query.sh
         run: docker run --rm routinator-test bash "/opt/routinator-tests/42_2_rtr_serial_query.sh"
 
+  # ── 42_3 ──
+  test-42-3:
+    needs: pack-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download Docker image
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-image
+          path: /tmp
+
+      - name: Load Docker image
+        run: docker load < /tmp/routinator-test.tar.gz
+
+      - name: Download RPKI cache
+        uses: actions/download-artifact@v4
+        with:
+          name: rpki-cache
+          path: /tmp
+
+      - name: Extract RPKI cache
+        run: |
+          mkdir -p /tmp/rpki-cache
+          tar -xf /tmp/rpki-cache.tar -C /tmp/rpki-cache
+
+      - name: Run 42_3_rtr_aspa.sh
+        run: |
+          docker run --rm \
+            -v /tmp/rpki-cache/routinator-rsync-cache:/opt/routinator-tests/routinator-rsync-cache \
+            -e REPOSITORY_DIR=/opt/routinator-tests/routinator-rsync-cache \
+            routinator-test \
+            bash -c "
+              cd /opt/routinator-tests &&
+              bash 42_3_rtr_aspa.sh
+            "
+
   # ── 全テストの結果を一覧にする ──
   summary:
     needs:
@@ -793,12 +863,14 @@ jobs:
       - test-31-1
       - test-31-2
       - test-31-3
+      - test-31-4
       - test-32-1
       - test-32-2
       - test-41-1
       - test-41-2
       - test-42-1
       - test-42-2
+      - test-42-3
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -832,12 +904,14 @@ jobs:
               31_1_output_csv.sh
               31_2_output_json.sh
               31_3_output_openbgpd.sh
+              31_4_output_aspa.sh
               32_1_check_prefix.sh
               32_2_check_AS.sh
               41_1_rtr_server_running.sh
               41_2_rtr_port_listen.sh
               42_1_rtr_reset_query.sh
               42_2_rtr_serial_query.sh
+              42_3_rtr_aspa.sh
           """.split()}
           label = {"success": "PASS", "skipped": "SKIP", "failure": "FAIL"}
           count = {"PASS": 0, "FAIL": 0, "SKIP": 0}
