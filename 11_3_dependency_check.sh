@@ -17,7 +17,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "Routinator テスト開始 (1.1 インストール確認：必要な依存関係の充足確認)"
+info "テスト開始（1.1 インストール確認）: routinator が使う共有ライブラリが欠けていないか (rsync が無いときは WARN だけ)"
 
 # 1) 実行ファイルの存在確認
 if command -v "$ROUTINATOR_BIN" >/dev/null 2>&1; then
@@ -53,4 +53,4 @@ else
   warn "openrsync / rsync が見つかりません。rsync 経路での取得は実行できません（RRDP のみで動作）。必要に応じてインストールしてください。"
 fi
 
-pass "Routinator テスト完了(1.1 インストール確認：必要な依存関係の充足確認)"
+pass "テスト完了（1.1 インストール確認）"

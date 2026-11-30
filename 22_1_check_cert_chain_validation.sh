@@ -51,7 +51,7 @@ trap cleanup EXIT INT TERM
 
 # ===== メイン処理 =====
 
-info "テスト開始（2.2 データ検証：証明書チェーン検証）"
+info "テスト開始（2.2 データ検証）: TA の取得先に接続できないとき (/etc/hosts で 127.0.0.1 に向ける)、ログに No valid trust anchor が出るか"
 
 do_sudo
 
@@ -124,12 +124,12 @@ info "5) ログ内に TAL検証失敗が記録されているか確認"
 if grep -q 'No valid trust anchor for' "${RPKI_LOG_FILE}"; then
   pass "ログ内で TAL検証失敗の記録を確認しました"
   # 具体的な行を抽出して表示（確認用）
-  # head でパイプを閉じると grep が SIGPIPE で落ち、pipefail で誤 FAIL になる。
-  # 件数は grep -m 側で絞る
+  # 件数は grep -m で絞る。パイプの途中に head を置くと、head が読み終えたあとに grep が SIGPIPE で落ち、
+  # pipefail でスクリプトごと FAIL になるため
   grep -m 5 'No valid trust anchor for' "${RPKI_LOG_FILE}" | awk '{print "   [LOG] " $0}'
 else
   # rsync:// がログにない場合の警告
   fail "ログ内でTAL検証失敗の記録が確認できません。"
 fi
 
-pass "テスト完了（2.2 データ検証：証明書チェーン検証）"
+pass "テスト完了（2.2 データ検証）"

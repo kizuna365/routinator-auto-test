@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 41_1_rtr_server_running.sh
 #
-# 4. RTRサーバー機能 → 4.1 RTRサーバーの起動 → 4.1.1 RTRサーバー起動確認
-#   Routinator がサーバーモードで稼働しているか確認する
+# 4. RTRサーバ機能 → 4.1 RTRサーバの起動 → 4.1.1 RTRサーバ起動確認
+#   Routinator がサーバモードで稼働しているか確認する
 #
 #   Routinator 0.15.x は apt インストール時にデーモンとして自動起動する。
 #   デーモンが動いていない環境（Docker 等）では本スクリプトが起動する。
@@ -38,7 +38,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-info "テスト開始（4.1 RTRサーバー起動：RTRサーバー起動確認）"
+info "テスト開始（4.1 RTRサーバ起動）: Routinator が server モードで動いていて、ログに致命的なエラーが無いか"
 
 # ──────────────────────────────────────
 #  1) サービスの稼働状態確認
@@ -49,7 +49,7 @@ info "1) サービスの稼働状態確認"
 if ss -tlnp 2>/dev/null | grep -q ":${RTR_PORT}"; then
     info "   ポート ${RTR_PORT} で既にリスニング中です"
 else
-    info "   ポート ${RTR_PORT} がリスニングされていないため、サーバーを起動します"
+    info "   ポート ${RTR_PORT} がリスニングされていないため、サーバを起動します"
     LOG_FILE=$(mktemp)
     "${ROUTINATOR_BIN}" server \
         --rtr "${RTR_HOST}:${RTR_PORT}" \
@@ -115,4 +115,4 @@ else
     fail "ログ内に致命的エラーが検出されました"
 fi
 
-pass "テスト完了（4.1 RTRサーバー起動：RTRサーバー起動確認）"
+pass "テスト完了（4.1 RTRサーバ起動）"

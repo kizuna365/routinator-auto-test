@@ -18,7 +18,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（3.1 VRP出力形式：JSON形式での出力テスト）"
+info "テスト開始（3.1 VRP出力形式）: キャッシュから JSON 形式で出力でき、空でなく、先頭の行が { で始まるか"
 
 
 
@@ -90,4 +90,4 @@ else
     fail "JSON形式に見えません（先頭行が '{' で始まりません）"
 fi
 
-pass "テスト完了（3.2-1 JSON形式での出力テスト）"
+pass "テスト完了（3.1 VRP出力形式）"

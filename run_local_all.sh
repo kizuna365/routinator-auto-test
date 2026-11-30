@@ -25,7 +25,7 @@
 #   STEP 5: 22_* データ検証
 #   STEP 6: 31_* VRP出力形式
 #   STEP 7: 32_* VRPデータの正確性
-#   STEP 8: 41_* RTRサーバー起動
+#   STEP 8: 41_* RTRサーバ起動
 #   STEP 9: 42_* RTRプロトコル動作
 
 set -euo pipefail
@@ -367,11 +367,11 @@ STEP7_END=$(date +%s)
 echo "[STEP 7] Done ($(format_duration $((STEP7_END - STEP7_START))))"
 
 # ═══════════════════════════════════════════════════════════
-# STEP 8: 41_* RTRサーバー起動
+# STEP 8: 41_* RTRサーバ起動
 # ═══════════════════════════════════════════════════════════
 echo ""
 STEP8_START=$(date +%s)
-echo "[STEP 8] 41_* RTRサーバー起動"
+echo "[STEP 8] 41_* RTRサーバ起動"
 run_standalone 41_1_rtr_server_running.sh
 run_standalone 41_2_rtr_port_listen.sh
 STEP8_END=$(date +%s)

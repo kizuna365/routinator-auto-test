@@ -16,8 +16,6 @@
 #   0.15 系は例外ファイルで ASPA を扱えない (SLURM の版 2 の読み込みは 0.16 から) ため、
 #   --enable-aspa を付けて、3 形式で中身が一致することと、ASPA が 1 件以上出ていることだけを見る。
 #
-#   python は出力の JSON を読んで 1 行 1 件のテキストに変えるだけにし、比べる・数える・判定は shell で行う。
-#
 
 set -euo pipefail
 
@@ -40,8 +38,7 @@ WORK_DIR=$(mktemp -d)
 TO_LINES="${WORK_DIR}/aspa_lines.py"
 trap 'rm -rf "${WORK_DIR}"' EXIT INT TERM
 
-info "テスト開始（3.1 VRP出力形式：ASPA の出力）"
-info "検証内容: json・jsonext・slurm2 の出力に ASPA が正しく出るか（値、3 形式の一致、例外ファイルで外す・足す操作、--disable-aspa）"
+info "テスト開始（3.1 VRP出力形式）: json・jsonext・slurm2 の出力に ASPA が正しく出るか（値、3 形式の一致、例外ファイルで外す・足す操作、--disable-aspa）"
 
 command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1 || fail "Routinator の実行ファイルが見つかりません（ROUTINATOR_BIN='${ROUTINATOR_BIN}'）"
 command -v python3 >/dev/null 2>&1 || fail "python3 コマンドが見つかりません"
@@ -56,19 +53,13 @@ EXTRA_CANDIDATES="64499 64500 64501 64502 64503 64504 64505 64506 64507 64508 64
 PICK_MARGIN="1 hour"
 
 # ===== 出力の JSON を 1 行 1 件のテキストに変える (python3) =====
-# 下の python は、実行時に一時ディレクトリ (mktemp -d。終わったら消す) へ aspa_lines.py として書き出し、
-# このスクリプトの shell から呼ぶ。
-# 使い方と、出すテキストの形:
-#   python3 aspa_lines.py aspas <形式> <ファイル>
-#       ASPA を 1 行 1 件で出す。形: 「customer provider,provider,...」(provider は小さい順)
-#         例: 64496 64497,64498
-#   python3 aspa_lines.py detail <jsonext のファイル>
-#       jsonext の ASPA を、元のファイルと期限も付けて 1 行 1 件で出す。形: 「customer provider,... 元のファイル 期限」
-#         元のファイル: asa (.asa ファイルだけ、つまり実データ) / exception (例外ファイルだけ) / mixed (両方)
-#         期限: いちばん早い期限を 2026-11-26T15:00:00Z の形で。例外ファイルだけの ASPA は期限が無いので「-」
-#         例: 43 293 asa 2026-11-26T15:00:00Z
-#   python3 aspa_lines.py roa-count <json のファイル>
-#       ROA の件数を 1 行で出す
+# 出すテキストの形:
+#   aspas (json・jsonext・slurm2 のどれか): ASPA を 1 行 1 件。形: 「customer provider,provider,...」(provider は小さい順)
+#     例: 64496 64497,64498
+#   detail (jsonext): ASPA を、元のファイルと期限も付けて 1 行 1 件。形: 「customer provider,... 元のファイル 期限」
+#     元のファイル: asa (.asa ファイルだけ、つまり実データ) / exception (例外ファイルだけ) / mixed (両方)
+#     期限: いちばん早い期限を 2026-11-26T15:00:00Z の形で。例外ファイルだけの ASPA は期限が無いので「-」
+#     例: 43 293 asa 2026-11-26T15:00:00Z
 # JSON として読めないときは、理由を出して終了コード 1 で終わる
 cat > "${TO_LINES}" <<'PY'
 import json
@@ -175,7 +166,7 @@ def earliest_expiry(sources):
     return earliest.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-# 1 つ目の引数で、するコマンドを選ぶ (aspas・detail・roa-count。使い方はこのヒアドキュメントの直前のコメント)
+# 1 つ目の引数で、するコマンドを選ぶ (aspas か detail)
 command = sys.argv[1]
 if command == "aspas":
     fmt = sys.argv[2]
@@ -186,9 +177,6 @@ elif command == "detail":
     data = load(sys.argv[2])
     for customer, providers, sources in read_aspas("jsonext", data):
         print(f"{customer} {join_providers(providers)} {source_kind(sources)} {earliest_expiry(sources)}")
-elif command == "roa-count":
-    data = load(sys.argv[2])
-    print(len(data["roas"]))
 else:
     print(f"知らないコマンドです: {command}")
     sys.exit(1)
@@ -291,7 +279,7 @@ case "${ROUTINATOR_HELP}" in
         [ "${COUNT}" -ge 1 ] || fail "--enable-aspa を付けても ASPA が 1 件も出ていません"
         check_same_in_all "${OLD}" "${OLD}.skip"
         pass "json の ASPA ${COUNT} 件で 3 形式の中身が一致（実行の合間に期限が来て比べなかった customer $(wc -l < "${OLD}.skip") 件）"
-        pass "テスト完了（3.1 VRP出力形式：ASPA の出力）"
+        pass "テスト完了（3.1 VRP出力形式）"
         exit 0
         ;;
 esac
@@ -325,7 +313,7 @@ LIMIT=$(date -u -d "+${PICK_MARGIN}" +%Y-%m-%dT%H:%M:%SZ)
 # detail の列: $1 customer、$2 provider (カンマ区切り)、$3 元のファイル、$4 期限
 awk -v limit="${LIMIT}" '$3 == "asa" && $2 != "0" && $4 > limit' "${PICK}.detail" | sort -n -k1,1 > "${PICK}.candidates"
 if [ "$(wc -l < "${PICK}.candidates")" -lt 2 ]; then
-    fail "判定 5・6 に使える実データの ASPA が $(wc -l < "${PICK}.candidates") 件しかありません（外す用と足す用に 2 件要ります）"
+    fail "例外ファイルで外す・足す操作の確認に使える実データの ASPA が $(wc -l < "${PICK}.candidates") 件しかありません（外す用と足す用に 2 件要ります）"
 fi
 DROP=$(awk 'NR == 1 { print $1 }' "${PICK}.candidates")
 ADD_TO=$(awk 'NR == 2 { print $1 }' "${PICK}.candidates")
@@ -425,8 +413,18 @@ for fmt in json jsonext slurm2; do
     fi
 done
 # 出力そのものが空なら、ASPA が 0 件でも判定にならない。json に ROA が出ていることも確かめる
-ROA_COUNT=$(python3 "${TO_LINES}" roa-count "${OFF}.json" 2>&1) || fail "--disable-aspa の json の出力から ROA の件数を読めません（${ROA_COUNT}）"
+# 下の python は、json の出力の ROA の件数を 1 行で出す。JSON として読めないときは、例外の最後の行が出て 0 以外で終わる
+ROA_COUNT=$(python3 - "${OFF}.json" 2>&1 <<'PY'
+import json
+import sys
+
+# json の出力の形: {"metadata": {...}, "roas": [{"asn": "AS13335", "prefix": "1.0.0.0/24", ...}, ...], ...}
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+print(len(data["roas"]))
+PY
+) || fail "--disable-aspa の json の出力から ROA の件数を読めません（$(printf '%s\n' "${ROA_COUNT}" | tail -n 1)）"
 [ "${ROA_COUNT}" -ge 1 ] || fail "--disable-aspa の json の出力に ROA が 1 件もありません（出力そのものが空になっています）"
 pass "--disable-aspa で 3 形式とも ASPA が 0 件（json の ROA は ${ROA_COUNT} 件）"
 
-pass "テスト完了（3.1 VRP出力形式：ASPA の出力）"
+pass "テスト完了（3.1 VRP出力形式）"

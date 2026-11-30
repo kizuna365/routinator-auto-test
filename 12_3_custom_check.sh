@@ -29,7 +29,7 @@ trap cleanup EXIT INT TERM
 
 ######
 
-info "Routinator テスト開始 (1.2 設定ファイル：カスタム設定の読み込みテスト)"
+info "テスト開始（1.2 設定ファイル）: -c で渡した設定ファイルを読み込めるか、渡さないときにその設定 (ポート 8323) が残らないか"
 
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
   BIN_PATH="$(command -v "${ROUTINATOR_BIN}")"
@@ -76,4 +76,4 @@ else
     fail "エラー: カスタム設定の影響が残っています (ポート $TEST_PORT がまだ有効です)"
 fi
 
-pass "テスト完了（1.2 設定ファイル：カスタム設定の読み込みテスト）"
+pass "テスト完了（1.2 設定ファイル）"

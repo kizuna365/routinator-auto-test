@@ -18,7 +18,7 @@ warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
 
 
-info "Routinator テスト開始 (1.2 設定ファイル：設定ファイルの場所確認)"
+info "テスト開始（1.2 設定ファイル）: パッケージの既定の場所 (/etc/routinator/routinator.conf) に設定ファイルがあるか (無いときは WARN だけ)"
 
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
   BIN_PATH="$(command -v "${ROUTINATOR_BIN}")"
@@ -56,4 +56,4 @@ fi
 
 
 
-pass "テスト完了（1.2 設定ファイル：設定ファイルの場所確認）"
+pass "テスト完了（1.2 設定ファイル）"

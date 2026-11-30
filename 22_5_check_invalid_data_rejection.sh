@@ -125,7 +125,7 @@ run_vrps() {
 
 # ===== メイン処理 =====
 
-info "テスト開始（2.2 データ検証：不正なデータの拒否テスト）"
+info "テスト開始（2.2 データ検証）: キャッシュのマニフェスト (.mft) を壊すと、そのマニフェストが no valid manifest として捨てられるか"
 
 # Routinatorコマンド確認
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
@@ -296,4 +296,4 @@ awk -F'\t' 'NR<=3 {print "   [拒否] " $1}' "${CORRUPT_LIST}"
 # 参考値。破壊した point が VRP を持たない場合は減らないので判定には使わない
 info "参考: VRP数 ${BEFORE_VRP_COUNT} → ${AFTER_VRP_COUNT} (判定には使わない)"
 
-pass "テスト完了（2.2 データ検証：不正なデータの拒否テスト）"
+pass "テスト完了（2.2 データ検証）"

@@ -18,7 +18,7 @@ warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
 
 
-info "Routinator テスト開始 (1.2 設定ファイル：デフォルト設定ファイルの生成確認)"
+info "テスト開始（1.2 設定ファイル）: 設定ファイルを渡さずに routinator config を実行して、既定の設定のまま正常に終わるか"
 
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
   BIN_PATH="$(command -v "${ROUTINATOR_BIN}")"
@@ -39,4 +39,4 @@ if "$ROUTINATOR_BIN" config >/dev/null 2>&1; then
     fi
 
 
-pass "テスト完了（1.2 設定ファイル：デフォルト設定ファイルの生成確認）"
+pass "テスト完了（1.2 設定ファイル）"

@@ -16,7 +16,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "Routinator テスト開始 (1.1 インストール確認：パッケージのインストール成功確認)"
+info "テスト開始（1.1 インストール確認）: routinator の実行ファイルがあるか (dpkg のある環境では、パッケージの状態も表示する)"
 
 # 1) 実行ファイルの存在確認
 if command -v "$ROUTINATOR_BIN" >/dev/null 2>&1; then
@@ -40,4 +40,4 @@ else
 fi
 
 
-pass "Routinator テスト完了(1.1 インストール確認：パッケージのインストール成功確認)"
+pass "テスト完了（1.1 インストール確認）"

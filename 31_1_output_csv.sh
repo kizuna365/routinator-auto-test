@@ -18,7 +18,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（3.1 VRP出力形式：CSV形式での出力テスト）"
+info "テスト開始（3.1 VRP出力形式）: キャッシュから CSV 形式で出力でき、空でなく、見出しの行がカンマ区切りになっているか"
 
 
 
@@ -90,4 +90,4 @@ else
     fail "CSV形式に見えません（ヘッダ行にカンマがありません）"
 fi
 
-pass "テスト完了（3.1-1 CSV形式での出力テスト）"
+pass "テスト完了（3.1 VRP出力形式）"

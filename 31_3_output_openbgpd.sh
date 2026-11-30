@@ -18,7 +18,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（3.1 VRP出力形式：OpenBGPD形式での出力テスト）"
+info "テスト開始（3.1 VRP出力形式）: キャッシュから OpenBGPD 形式で出力でき、roa-set に ROA の行があるか (roa-set が無いときは、aspa-set に provider-as の行があるか)"
 
 
 
@@ -115,4 +115,4 @@ else
     fail "OpenBGPD形式に見えません（roa-set または aspa-set が見つかりません）"
 fi
 
-pass "テスト完了（3.3-1 OpenBGPD形式での出力テスト）"
+pass "テスト完了（3.1 VRP出力形式）"

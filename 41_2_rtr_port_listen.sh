@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 41_2_rtr_port_listen.sh
 #
-# 4. RTRサーバー機能 → 4.1 RTRサーバー起動 → 4.1.2 デフォルトポート3323でのリスニング確認
+# 4. RTRサーバ機能 → 4.1 RTRサーバ起動 → 4.1.2 デフォルトポート3323でのリスニング確認
 #   Routinator がポート 3323 で TCP リスニングしているか検証する
 #
 #   Routinator 0.15.x は apt インストール時にデーモンとして自動起動する。
@@ -38,11 +38,11 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-info "テスト開始（4.1 RTRサーバー起動：デフォルトポート${RTR_PORT}でのリスニング確認）"
+info "テスト開始（4.1 RTRサーバ起動）: ${RTR_HOST}:${RTR_PORT} (RTR の既定のアドレスとポート) で待ち受けがあり、Routinator が動いているか"
 
 # ── Routinator が動いていなければ起動する ──
 if ! ss -tlnp 2>/dev/null | grep -q ":${RTR_PORT}"; then
-    info "ポート ${RTR_PORT} がリスニングされていないため、サーバーを起動します"
+    info "ポート ${RTR_PORT} がリスニングされていないため、サーバを起動します"
     LOG_FILE=$(mktemp)
     "${ROUTINATOR_BIN}" server \
         --rtr "${RTR_HOST}:${RTR_PORT}" \
@@ -107,4 +107,4 @@ else
     fi
 fi
 
-pass "テスト完了（4.1 RTRサーバー起動：デフォルトポート${RTR_PORT}でのリスニング確認）"
+pass "テスト完了（4.1 RTRサーバ起動）"

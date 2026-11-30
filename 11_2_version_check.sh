@@ -19,7 +19,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "Routinator テスト開始 (1.1 インストール確認：バージョン情報の確認)"
+info "テスト開始（1.1 インストール確認）: routinator -V で版を取れるか (EXPECTED_ROUTINATOR_VERSION を指定したときは、その文字列が版に含まれるか)"
 
 # 1) 実行ファイルの存在確認
 if command -v "$ROUTINATOR_BIN" >/dev/null 2>&1; then
@@ -59,4 +59,4 @@ else
   info "EXPECTED_ROUTINATOR_VERSION の指定がないため、バージョンの取得のみを実施しました。"
 fi
 
-pass "Routinator テスト完了(1.1 インストール確認：バージョン情報の確認)"
+pass "テスト完了（1.1 インストール確認）"

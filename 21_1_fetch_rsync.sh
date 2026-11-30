@@ -18,7 +18,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（2.1 RPKIデータの取得：rsyncプロトコルによる取得テスト）"
+info "テスト開始（2.1 RPKIデータの取得）: rsync だけで (--disable-rrdp) 取得して、取得に成功したモジュールがあり、取ったデータから VRP が出るか"
 
 
 
@@ -123,7 +123,8 @@ info "4) rsync によるモジュール取得が成立したか確認"
 info "成功したモジュール = rsync を起動したモジュール - 失敗したモジュール で判定します"
 
 # grep は0件マッチで exit 1 を返し pipefail に引っかかるので sed で抜く
-# sort と comm は並び順をそろえるため LC_ALL=C で動かす (日本語ロケールでは comm が並び順の警告を出し、結果もずれる)
+# 手元は ja_JP.UTF-8、CI は C で動く。ロケールで sort の並びが変わり、comm に渡す 2 つの一覧と comm 自身とで
+# 並べ方が食い違うと comm が誤った差を返すので、sort と comm はどちらも LC_ALL=C で動かす
 modules_started() {
   sed -nE 's/^\[[A-Z]+\] rsync (rsync:\/\/[^ ]+): running command.*/\1/p' "${RPKI_LOG_FILE}" | LC_ALL=C sort -u
 }
@@ -149,4 +150,4 @@ if [ "${VRP_COUNT}" -eq 0 ]; then
 fi
 pass "rsync で取得したデータから VRP が出力されました (${VRP_COUNT}件)"
 
-pass "テスト完了（2.1 RPKIデータの取得：rsyncプロトコルによる取得テスト）"
+pass "テスト完了（2.1 RPKIデータの取得）"

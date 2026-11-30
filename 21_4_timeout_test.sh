@@ -21,7 +21,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（2.1 RPKIデータの取得：データ取得のタイムアウト設定テスト）"
+info "テスト開始（2.1 RPKIデータの取得）: --rrdp-timeout と --rsync-timeout を短くすると、RRDP と rsync の両方で取得がタイムアウトするか"
 
 
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
@@ -125,11 +125,11 @@ if [ -n "${MISSING}" ]; then
 fi
 
 pass "両経路でタイムアウトの発生を確認しました"
-# head でパイプを閉じると grep が SIGPIPE で落ち、pipefail で誤 FAIL になる。
-# grep -m 側で件数を絞る
+# 件数は grep -m で絞る。パイプの途中に head を置くと、head が読み終えたあとに grep が SIGPIPE で落ち、
+# pipefail でスクリプトごと FAIL になるため
 grep -m 2 -F 'operation timed out' "${RPKI_LOG_FILE}" | awk '{print "   [LOG] " $0}'
 grep -m 2 -F 'rsync process reached time out' "${RPKI_LOG_FILE}" | awk '{print "   [LOG] " $0}'
 
 
 
-pass "テスト完了（2.1 RPKIデータの取得：データ取得のタイムアウト設定テスト）"
+pass "テスト完了（2.1 RPKIデータの取得）"

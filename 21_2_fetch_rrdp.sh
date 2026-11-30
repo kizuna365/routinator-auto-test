@@ -20,7 +20,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（2.1 RPKIデータの取得：RRDPによる取得テスト）"
+info "テスト開始（2.1 RPKIデータの取得）: RRDP だけで (--disable-rsync) 取得して、更新を終えたリポジトリがあり、取ったデータから VRP が出るか"
 
 
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
@@ -129,4 +129,4 @@ if [ "${VRP_COUNT}" -eq 0 ]; then
 fi
 pass "RRDP で取得したデータから VRP が出力されました (${VRP_COUNT}件)"
 
-pass "テスト完了（2.1 RPKIデータの取得：RRDPによる取得テスト）"
+pass "テスト完了（2.1 RPKIデータの取得）"
