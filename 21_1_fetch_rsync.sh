@@ -111,7 +111,21 @@ if [ "${RC}" -ne 0 ]; then
 fi
 pass "Routinator の実行が正常に完了しました"
 
-info "4) rsync によるモジュール取得が成立したか確認"
+info "4) rsync が時間切れで打ち切られたモジュールが無いかを確認します"
+
+# 時間切れの行 (0.16 系は [WARN]、0.15 系は [INFO]):
+#   [WARN] rsync rsync://rpki.afrinic.net/repository/: rsync process reached time out
+# 時間切れのモジュールは途中までに取れたファイルだけで検証される。ほかに取れたモジュールがあれば
+# このテストは FAIL せず、欠けは後の 21_3 などで現れるので、原因を stdout で見分けられるように、ここで WARN として出す
+TIMED_OUT="$(sed -nE 's/^\[[A-Z]+\] rsync (rsync:\/\/[^ ]+): rsync process reached time out.*/\1/p' "${RPKI_LOG_FILE}" | LC_ALL=C sort -u)"
+if [ -n "${TIMED_OUT}" ]; then
+  warn "rsync が時間切れ (--rsync-timeout。既定は 300 秒) で打ち切られたモジュールがあります。途中までしか取れていません ($(printf '%s\n' "${TIMED_OUT}" | wc -l) 個。最大 10 個を表示):"
+  printf '%s\n' "${TIMED_OUT}" | awk 'NR<=10 {print "   " $0}'
+else
+  info "時間切れで打ち切られたモジュールはありません"
+fi
+
+info "5) rsync によるモジュール取得が成立したか確認"
 
 
 
@@ -119,6 +133,7 @@ info "4) rsync によるモジュール取得が成立したか確認"
 #   [DEBUG] rsync <module>: running command Command { ... }   … rsync を起動した
 #   [WARN]  rsync <module>: rsync error: ...                  … rsync が失敗した
 #   [ERROR] rsync <module>: ...                               … 取得を諦めた
+#   [INFO]  rsync <module>: rsync process reached time out    … 時間切れ (0.15 系。0.16 系は [WARN] で上の形)
 # rsync は成功時に何も出さない (成功完了ログが upstream に実装されていない)。
 info "成功したモジュール = rsync を起動したモジュール - 失敗したモジュール で判定します"
 
@@ -128,8 +143,12 @@ info "成功したモジュール = rsync を起動したモジュール - 失�
 modules_started() {
   sed -nE 's/^\[[A-Z]+\] rsync (rsync:\/\/[^ ]+): running command.*/\1/p' "${RPKI_LOG_FILE}" | LC_ALL=C sort -u
 }
+# 時間切れは版によらず失敗に数えるため、[INFO] の時間切れの行も拾う
 modules_failed() {
-  sed -nE 's/^\[(WARN|ERROR)\] rsync (rsync:\/\/[^ ]+): .*/\2/p' "${RPKI_LOG_FILE}" | LC_ALL=C sort -u
+  sed -nE \
+    -e 's/^\[(WARN|ERROR)\] rsync (rsync:\/\/[^ ]+): .*/\2/p' \
+    -e 's/^\[INFO\] rsync (rsync:\/\/[^ ]+): rsync process reached time out.*/\1/p' \
+    "${RPKI_LOG_FILE}" | LC_ALL=C sort -u
 }
 
 if [ -z "$(LC_ALL=C comm -23 <(modules_started) <(modules_failed))" ]; then
@@ -142,7 +161,7 @@ if [ -z "$(LC_ALL=C comm -23 <(modules_started) <(modules_failed))" ]; then
 fi
 pass "rsync による取得に成功したモジュールを確認しました"
 
-info "5) 取得したデータが検証を通ったか確認"
+info "6) 取得したデータが検証を通ったか確認"
 
 VRP_COUNT="$(grep -c '"prefix"' "${RPKI_OUT_DIR}/vrps.json" || true)"
 if [ "${VRP_COUNT}" -eq 0 ]; then
