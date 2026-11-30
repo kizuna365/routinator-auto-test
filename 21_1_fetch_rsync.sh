@@ -58,7 +58,6 @@ info "ログファイル          : ${RPKI_LOG_FILE}"
 # オプション解説:
 # --base-dir / --repository-dir : キャッシュの保存先
 # --disable-rrdp : RRDP (HTTPS) を無効化し、rsync を強制する
-# --rsync-timeout : rsync 1 回 (モジュール 1 つ) の時間切れの秒数 (既定は 300 秒)
 # vv : ログにプロトコル詳細を出させるため debug に設定
 # --log-repository-issues : リポジトリ取得の問題ログを通常ログに出させる (0.15 系。0.16 系は下の設定ファイル)
 #   0.15.0 以降、取得系のログはデフォルトでは server モードの HTTP ステータス
@@ -89,12 +88,10 @@ case "${ROUTINATOR_HELP}" in
 esac
 info "リポジトリのログの指定: ${REPO_LOG_OPT[0]}"
 
-RSYNC_TIMEOUT=600
 set +e
 "${ROUTINATOR_BIN}" \
   --repository-dir "${RPKI_CACHE_DIR}" \
   --disable-rrdp \
-  --rsync-timeout "${RSYNC_TIMEOUT}" \
   -vv \
   "${REPO_LOG_OPT[@]}" \
   vrps \
@@ -122,7 +119,7 @@ info "4) rsync が時間切れで打ち切られたモジュールが無いか�
 # このテストは FAIL せず、欠けは後の 21_3 などで現れるので、原因を stdout で見分けられるように、ここで WARN として出す
 TIMED_OUT="$(sed -nE 's/^\[[A-Z]+\] rsync (rsync:\/\/[^ ]+): rsync process reached time out.*/\1/p' "${RPKI_LOG_FILE}" | LC_ALL=C sort -u)"
 if [ -n "${TIMED_OUT}" ]; then
-  warn "rsync が時間切れ (--rsync-timeout ${RSYNC_TIMEOUT} 秒) で打ち切られたモジュールがあります。途中までしか取れていません ($(printf '%s\n' "${TIMED_OUT}" | wc -l) 個。最大 10 個を表示):"
+  warn "rsync が時間切れ (--rsync-timeout。既定は 300 秒) で打ち切られたモジュールがあります。途中までしか取れていません ($(printf '%s\n' "${TIMED_OUT}" | wc -l) 個。最大 10 個を表示):"
   printf '%s\n' "${TIMED_OUT}" | awk 'NR<=10 {print "   " $0}'
 else
   info "時間切れで打ち切られたモジュールはありません"

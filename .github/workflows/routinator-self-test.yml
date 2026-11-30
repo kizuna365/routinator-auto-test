@@ -209,6 +209,25 @@ jobs:
       - name: Load Docker image
         run: docker load < /tmp/routinator-test.tar.gz
 
+      # GitHub の実行環境 (Azure の上で動く回) から rpki.afrinic.net へ向かう経路では、1,500 バイトのパケットが
+      # 途中で捨てられ、「大きすぎる」という通知 (ICMP) も返ってこない (PMTU のブラックホール。2026-11 に確認)。
+      # このままでは、rsync がこちらからファイルを要求する段階で止まり、AFRINIC がまるごと欠けて 21_3 が FAIL する。
+      # 21_1 で確かめたいのは Routinator の rsync での取得であって、外の経路ではない。そこで、AFRINIC への経路の MTU を
+      # 1,200 に固定して避ける (1,200 なら全部取れることを確かめてある)。コンテナから出るパケットもこの経路を通り、
+      # 大きいものはホストが ICMP で知らせるので、コンテナの中の rsync も小さいパケットで送り直す。
+      # 経路が直ったかは、この段階を外して Azure の上で動いた回の 21_3 で分かる。
+      - name: AFRINIC への経路の MTU を下げる
+        # 経路を足せなかった (ランナーの経路の形が違う、など) ときも、21_1 はそのまま動かす
+        continue-on-error: true
+        run: |
+          # ip route get の出力の例: 196.216.2.26 via 10.1.0.1 dev eth0 src 10.1.0.18 uid 1001
+          for ip in $(getent ahostsv4 rpki.afrinic.net | awk '{print $1}' | LC_ALL=C sort -u); do
+            gw="$(ip route get "${ip}" | awk '{for (i = 1; i < NF; i++) if ($i == "via") print $(i + 1)}')"
+            dev="$(ip route get "${ip}" | awk '{for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1)}')"
+            sudo ip route add "${ip}/32" via "${gw}" dev "${dev}" mtu lock 1200
+            ip route get "${ip}"
+          done
+
       - name: Run 21_1_fetch_rsync.sh
         run: |
           docker run --name rsync-run routinator-test \
