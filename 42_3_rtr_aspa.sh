@@ -246,7 +246,7 @@ esac
 ASPA_FILE="${WORK_DIR}/aspas.txt"
 
 # ===== 1) 前提: ASPA を有効にしたサーバで、実データの ASPA が RTR で届く =====
-info "1) 前提: ASPA を有効にしたサーバで、実データの ASPA が RTR v2 で届くかを確認します（届かないなら、2) で「届かない」ことを確かめても意味がないため）"
+info "1) 前提: ASPA を有効にしたサーバで、実データの ASPA が RTR v2 で届くか（届かないなら、2) で「届かない」ことを確かめても意味がないため）"
 start_server ${ENABLED_OPTS[@]+"${ENABLED_OPTS[@]}"}
 query_v2
 ASPA_COUNT=$(wc -l < "${ASPA_FILE}")
@@ -270,7 +270,7 @@ while ss -tln 2>/dev/null | grep -q ":${RTR_PORT} "; do
 done
 
 # ===== 2) ASPA を無効にしたサーバで、ASPA が RTR で届かない =====
-info "2) ASPA を無効にしたサーバで、ASPA が RTR v2 で 1 件も届かないかを確認します"
+info "2) ASPA を無効にしたサーバで、ASPA が RTR v2 で 1 件も届かないか"
 start_server ${DISABLED_OPTS[@]+"${DISABLED_OPTS[@]}"}
 query_v2
 ASPA_COUNT=$(wc -l < "${ASPA_FILE}")

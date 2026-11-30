@@ -266,7 +266,7 @@ ROUTINATOR_HELP="$("${ROUTINATOR_BIN}" --help 2>&1 || true)"
 case "${ROUTINATOR_HELP}" in
     *--enable-aspa*)
         info "この版は ASPA が既定で無効で、例外ファイルで ASPA を扱えないため、--enable-aspa を付けて 3 形式の一致と件数だけを見ます"
-        info "1) --enable-aspa を付けた出力で、3 形式の ASPA が一致し、1 件以上出ているかを確認します"
+        info "1) --enable-aspa を付けた出力で、3 形式の ASPA が一致し、1 件以上出ているか"
         OLD="${WORK_DIR}/old"
         run_vrps "${OLD}" --enable-aspa
         for fmt in json jsonext slurm2; do
@@ -352,7 +352,7 @@ cat > "${WORK_DIR}/main.exceptions.json" <<EOF
 }
 EOF
 
-info "2) 例外ファイルの ASPA が 3 形式に正しく出るかを確認します（目印の値、3 形式の一致、実データの有無、aspaFilters で外れるか、aspaAssertions で provider が合わさるか）"
+info "2) 例外ファイルの ASPA が 3 形式に正しく出るか（目印の値、3 形式の一致、実データの有無、aspaFilters で外れるか、aspaAssertions で provider が合わさるか）"
 MAIN="${WORK_DIR}/main"
 run_vrps "${MAIN}" --exceptions "${WORK_DIR}/main.exceptions.json"
 for fmt in json jsonext slurm2; do
@@ -399,7 +399,7 @@ pass "json の ASPA $(wc -l < "${MAIN}.json.txt") 件で 3 形式の中身が一
 info "   aspaFilters の AS${DROP} は消え、AS${ADD_TO} は provider ${WANT}"
 
 # ===== 3) --disable-aspa =====
-info "3) --disable-aspa で、3 形式のどれにも ASPA が出なくなるかを確認します（目印を足した例外ファイルも付ける）"
+info "3) --disable-aspa で、3 形式のどれにも ASPA が出なくなるか（目印を足した例外ファイルも付ける）"
 OFF="${WORK_DIR}/off"
 run_vrps "${OFF}" --disable-aspa --exceptions "${WORK_DIR}/mark.json"
 

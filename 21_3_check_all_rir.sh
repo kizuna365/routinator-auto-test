@@ -89,10 +89,10 @@ check_rir() {
 
 FAILED=""
 
-info "1) rsync で取ったデータに、5 つの RIR の VRP がそろっているかを確認します"
+info "1) rsync で取ったデータに、5 つの RIR の VRP がそろっているか"
 check_rir rsync "${RSYNC_JSON}" 21_1_fetch_rsync.sh || FAILED="${FAILED} rsync"
 
-info "2) RRDP で取ったデータに、5 つの RIR の VRP がそろっているかを確認します"
+info "2) RRDP で取ったデータに、5 つの RIR の VRP がそろっているか"
 check_rir RRDP "${RRDP_JSON}" 21_2_fetch_rrdp.sh || FAILED="${FAILED} RRDP"
 
 if [ -n "${FAILED}" ]; then

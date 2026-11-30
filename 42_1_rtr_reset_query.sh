@@ -439,7 +439,7 @@ until ss -tln 2>/dev/null | grep -q ":${RTR_PORT} "; do
 done
 
 #  1) 初回の検証の前
-info "1) 初回の検証の前の Reset Query に、Error Report (No Data Available) が返るかを確認します"
+info "1) 初回の検証の前の Reset Query に、Error Report (No Data Available) が返るか"
 NODATA="${WORK_DIR}/pdus-nodata.txt"
 rtr_query 1 "${NODATA}"
 # 期待する 1 行目: Error Report「10 版 2」(エラーの番号 2 = No Data Available)
@@ -470,15 +470,15 @@ done
 info "   データが利用可能になりました（${WAITED}秒）"
 
 #  2〜4) 版ごとの全件
-info "2) v1 の Reset Query に、全件が v1 の形で届くかを確認します"
+info "2) v1 の Reset Query に、全件が v1 の形で届くか"
 check_full 1
-info "3) v0 の Reset Query に、全件が v0 の形で届くかを確認します（router key と ASPA は送らない）"
+info "3) v0 の Reset Query に、全件が v0 の形で届くか（router key と ASPA は送らない）"
 check_full 0
-info "4) v2 の Reset Query に、全件が v2 の形で届くかを確認します（ASPA も送る）"
+info "4) v2 の Reset Query に、全件が v2 の形で届くか（ASPA も送る）"
 check_full 2
 
 #  5) 未対応の版
-info "5) 未対応の版 (v3) の Reset Query に、Error Report (Unsupported Protocol Version) が返るかを確認します"
+info "5) 未対応の版 (v3) の Reset Query に、Error Report (Unsupported Protocol Version) が返るか"
 BADVER="${WORK_DIR}/pdus-badver.txt"
 rtr_query 3 "${BADVER}"
 # 期待する 1 行目: Error Report「10 版 4」(エラーの番号 4 = Unsupported Protocol Version。版はサーバが選ぶ)

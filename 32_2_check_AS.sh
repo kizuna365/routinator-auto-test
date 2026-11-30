@@ -79,7 +79,7 @@ URIS="${WORK_DIR}/uris.txt"
 cut -d ' ' -f 1 "${OUT_ROWS}" | LC_ALL=C sort -u > "${URIS}"
 ROA_COUNT=$(wc -l < "${URIS}")
 
-info "2) 出力に出てきた ROA ${ROA_COUNT} 個が、キャッシュの ROA ファイルとして読めるかを確認します"
+info "2) 出力に出てきた ROA ${ROA_COUNT} 個が、キャッシュの ROA ファイルとして読めるか"
 # 下の python は、URI の一覧の ROA ファイルを読み、ROA に書かれた VRP を 1 行 1 件で出す。
 # 出す行の形 (出力の各行と同じ並び):
 #   rsync://rpki.example.net/repo/a.roa 13335 1.1.1.0/24 24
@@ -204,7 +204,7 @@ if [ -s "${UNREADABLE}" ]; then
     fail "読めない ROA ファイルが $(wc -l < "${UNREADABLE}") 個あります（出力に出てきた ROA ${ROA_COUNT} 個のうち）"
 fi
 
-info "3) 出力の各行の AS 番号が、元の ROA の AS 番号と一致するかを確認します"
+info "3) 出力の各行の AS 番号が、元の ROA の AS 番号と一致するか"
 # 「URI AS番号」で比べる (その行の元の ROA に、その AS 番号が書かれているか)
 awk '{ print $1, $2 }' "${OUT_ROWS}" | LC_ALL=C sort -u > "${WORK_DIR}/out-ua.txt"
 awk '{ print $1, $2 }' "${ROA_ROWS}" | LC_ALL=C sort -u > "${WORK_DIR}/roa-ua.txt"

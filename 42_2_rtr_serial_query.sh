@@ -406,7 +406,7 @@ while :; do
 done
 
 #  1) 全件 (データ A)
-info "1) Reset Query に、データ A (P1・P2) の全件が返るかを確認します"
+info "1) Reset Query に、データ A (P1・P2) の全件が返るか"
 PDUS="${WORK_DIR}/pdus-full.txt"
 rtr_query "${PDUS}" query-reset "${RTR_PORT}"
 read -r F_TYPE _ < <(sed -n '1p' "${PDUS}") || true
@@ -430,7 +430,7 @@ HTTP_SESSION=$(sed -n 's/^session //p' "${DELTA_LINES}")
 pass "データ A の全件（VRP 2 件）を受け取りました（session=${SESSION} serial=${SERIAL0}）"
 
 #  2) Serial Notify (A → B)
-info "2) データを A → B に変えたとき (P2 を消して P3 を足す)、接続したままのクライアントに Serial Notify が届くかを確認します"
+info "2) データを A → B に変えたとき (P2 を消して P3 を足す)、接続したままのクライアントに Serial Notify が届くか"
 python3 "${CLIENT}" wait-notify "${RTR_PORT}" "${NOTIFY_READY}" "$(( SERIAL_WAIT + 10 ))" > "${NOTIFY_OUT}" 2>&1 &
 NOTIFY_PID=$!
 WAITED=0
@@ -455,11 +455,11 @@ fi
 pass "接続中のクライアントに Serial Notify（serial=$(( SERIAL0 + 1 ))）が届きました"
 
 #  3〜5) 差分
-info "3) A からの Serial Query に、A → B の差分が返るかを確認します"
+info "3) A からの Serial Query に、A → B の差分が返るか"
 check_delta 0 "-P2 +P3" 1
-info "4) 最新の serial からの Serial Query に、空の差分が返るかを確認します"
+info "4) 最新の serial からの Serial Query に、空の差分が返るか"
 check_delta 1 "" 1
-info "5) /json-delta にも、A からの差分が RTR と同じ形で出るかを確認します"
+info "5) /json-delta にも、A からの差分が RTR と同じ形で出るか"
 fetch_delta "?session=${HTTP_SESSION}&serial=${SERIAL0}"
 # 期待: 「reset false」「serial 最初+1」と、RTR と同じ差分
 grep -E '^(announce|withdraw) ' "${DELTA_LINES}" | LC_ALL=C sort > "${WORK_DIR}/got.txt" || true
@@ -480,9 +480,9 @@ info "6) さらに 3 回書き換えます（B → C: P4 を足す、C → D: P1
 change_data C 2
 change_data D 3
 change_data E 4
-info "7) C からの Serial Query に、2 つの差分 (C → D → E) をまとめた差分が返るかを確認します"
+info "7) C からの Serial Query に、2 つの差分 (C → D → E) をまとめた差分が返るか"
 check_delta 2 "-P1 +P2" 4
-info "8) 差分を返せない Serial Query (差分が残っていない A から / 違う session) に、Cache Reset が返るかを確認します"
+info "8) 差分を返せない Serial Query (差分が残っていない A から / 違う session) に、Cache Reset が返るか"
 check_cache_reset 0 0 "差分が残っていない serial から"
 check_cache_reset 4 1 "違う session"
 
