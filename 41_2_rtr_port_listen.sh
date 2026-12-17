@@ -38,7 +38,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-info "テスト開始（4.1 RTRサーバ起動）: ${RTR_HOST}:${RTR_PORT} (RTR の既定のアドレスとポート) で待ち受けがあり、Routinator が動いているか"
+info "テスト開始（4.1 RTRサーバ起動）: RTRのアドレスとポート（既定は127.0.0.1:3323）で待ち受けがあり、待ち受けているのがRoutinatorか"
 
 # ── Routinator が動いていなければ起動する ──
 if ! ss -tlnp 2>/dev/null | grep -q ":${RTR_PORT}"; then

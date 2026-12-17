@@ -54,7 +54,7 @@ fail_with_log() {
     fail "$@"
 }
 
-info "テスト開始（4.2 RTRプロトコル動作）: Reset Query に、検証済みのデータを全件、RTR の版 (v0・v1・v2) ごとに正しい形で送るか"
+info "テスト開始（4.2 RTRプロトコル動作）: Reset Queryに、検証済みのデータを全件、RTRの版（v0、v1、v2）ごとに正しい形で送るか（件数、例外ファイルで足した目印、版ごとに送らない種類、End of Dataの時間の値、最初の検証の前と未対応の版へのError Report）"
 
 for cmd in "${ROUTINATOR_BIN}" python3 curl ss; do
     command -v "${cmd}" >/dev/null 2>&1 || fail "${cmd} コマンドが見つかりません"

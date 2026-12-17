@@ -29,7 +29,7 @@ trap cleanup EXIT INT TERM
 
 ######
 
-info "テスト開始（1.2 設定ファイル）: -c で渡した設定ファイルを読み込めるか、渡さないときにその設定 (ポート 8323) が残らないか"
+info "テスト開始（1.2 設定ファイル）: HTTPのポートを8323にした設定ファイルを-cで渡してroutinator configが正常に終わるか、-cを付けないときの設定に8323が出ないか"
 
 if command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1; then
   BIN_PATH="$(command -v "${ROUTINATOR_BIN}")"

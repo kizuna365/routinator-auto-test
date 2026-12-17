@@ -24,7 +24,7 @@ info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 WORK_DIR=$(mktemp -d)
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
-info "テスト開始（3.2 VRPデータの正確性）: 出力の各行の AS 番号が、元の ROA に書かれた AS 番号と一致するか"
+info "テスト開始（3.2 VRPデータの正確性）: 出力の各行のAS番号が、元のROAに書かれたAS番号と一致するか（照合した行にAS0の行が含まれるか）"
 
 command -v "${ROUTINATOR_BIN}" >/dev/null 2>&1 || fail "Routinator の実行ファイルが見つかりません（ROUTINATOR_BIN='${ROUTINATOR_BIN}'）"
 command -v python3 >/dev/null 2>&1 || fail "python3 が見つかりません"

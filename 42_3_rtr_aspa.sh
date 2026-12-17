@@ -53,7 +53,7 @@ show_server_log() {
     tail -n 10 "${SERVER_LOG}" | awk '{print "   [LOG] " $0}'
 }
 
-info "テスト開始（4.2 RTRプロトコル動作）: --disable-aspa を付けると、RTR (v2) で ASPA が配信されなくなるか"
+info "テスト開始（4.2 RTRプロトコル動作）: ASPAを有効にしたサーバではRTR（v2）でASPAが届き、--disable-aspaを付けると1件も届かないか"
 
 for cmd in "${ROUTINATOR_BIN}" python3 curl ss; do
     command -v "${cmd}" >/dev/null 2>&1 || fail "${cmd} コマンドが見つかりません"

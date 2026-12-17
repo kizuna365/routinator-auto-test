@@ -111,7 +111,7 @@ if [ "${RC}" -ne 0 ]; then
 fi
 pass "Routinator の実行が正常に完了しました"
 
-info "4) rsync が時間切れで打ち切られたモジュールが無いかを確認します"
+info "4) rsyncが時間切れで打ち切られたモジュールが無いか"
 
 # 時間切れの行 (0.16 系は [WARN]、0.15 系は [INFO]):
 #   [WARN] rsync rsync://rpki.afrinic.net/repository/: rsync process reached time out

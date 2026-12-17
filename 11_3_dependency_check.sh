@@ -17,7 +17,7 @@ fail() { printf '\e[31m[FAIL]\e[0m %s\n' "$*"; exit 1; }
 info() { printf '\e[36m[INFO]\e[0m %s\n' "$*"; }
 warn() { printf '\e[33m[WARN]\e[0m %s\n' "$*"; }
 
-info "テスト開始（1.1 インストール確認）: routinator が使う共有ライブラリが欠けていないか (rsync が無いときは WARN だけ)"
+info "テスト開始（1.1 インストール確認）: routinatorが使う共有ライブラリが欠けていないか（rsyncもopenrsyncも無いときはWARNだけ）"
 
 # 1) 実行ファイルの存在確認
 if command -v "$ROUTINATOR_BIN" >/dev/null 2>&1; then
